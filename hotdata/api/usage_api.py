@@ -43,6 +43,7 @@ class UsageApi:
     def get_usage(
         self,
         since: Annotated[Optional[StrictStr], Field(description="Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC.")] = None,
+        until: Annotated[Optional[StrictStr], Field(description="End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -58,10 +59,12 @@ class UsageApi:
     ) -> WorkspaceUsageResponse:
         """Get workspace usage snapshot
 
-        Get bytes scanned and query count since `since`, plus current storage size. Set `since` to the start of your billing period so the totals match your invoice.
+        Get bytes scanned, query count and stream bytes ingested from `since` up to `until`, plus current storage size. Set `since` and `until` to the start and end of your billing period so the totals match your invoice.
 
         :param since: Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC.
         :type since: str
+        :param until: End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.
+        :type until: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -86,6 +89,7 @@ class UsageApi:
 
         _param = self._get_usage_serialize(
             since=since,
+            until=until,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -110,6 +114,7 @@ class UsageApi:
     def get_usage_with_http_info(
         self,
         since: Annotated[Optional[StrictStr], Field(description="Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC.")] = None,
+        until: Annotated[Optional[StrictStr], Field(description="End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -125,10 +130,12 @@ class UsageApi:
     ) -> ApiResponse[WorkspaceUsageResponse]:
         """Get workspace usage snapshot
 
-        Get bytes scanned and query count since `since`, plus current storage size. Set `since` to the start of your billing period so the totals match your invoice.
+        Get bytes scanned, query count and stream bytes ingested from `since` up to `until`, plus current storage size. Set `since` and `until` to the start and end of your billing period so the totals match your invoice.
 
         :param since: Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC.
         :type since: str
+        :param until: End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.
+        :type until: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -153,6 +160,7 @@ class UsageApi:
 
         _param = self._get_usage_serialize(
             since=since,
+            until=until,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -177,6 +185,7 @@ class UsageApi:
     def get_usage_without_preload_content(
         self,
         since: Annotated[Optional[StrictStr], Field(description="Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC.")] = None,
+        until: Annotated[Optional[StrictStr], Field(description="End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -192,10 +201,12 @@ class UsageApi:
     ) -> RESTResponseType:
         """Get workspace usage snapshot
 
-        Get bytes scanned and query count since `since`, plus current storage size. Set `since` to the start of your billing period so the totals match your invoice.
+        Get bytes scanned, query count and stream bytes ingested from `since` up to `until`, plus current storage size. Set `since` and `until` to the start and end of your billing period so the totals match your invoice.
 
         :param since: Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC.
         :type since: str
+        :param until: End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.
+        :type until: str
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -220,6 +231,7 @@ class UsageApi:
 
         _param = self._get_usage_serialize(
             since=since,
+            until=until,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -239,6 +251,7 @@ class UsageApi:
     def _get_usage_serialize(
         self,
         since,
+        until,
         _request_auth,
         _content_type,
         _headers,
@@ -264,6 +277,10 @@ class UsageApi:
         if since is not None:
             
             _query_params.append(('since', since))
+            
+        if until is not None:
+            
+            _query_params.append(('until', until))
             
         # process the header parameters
         # process the form parameters
