@@ -18,7 +18,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from typing import Optional, Set
 from typing_extensions import Self
@@ -27,10 +27,11 @@ class StreamColumnHint(BaseModel):
     """
     A stream column defined at creation.
     """ # noqa: E501
+    indexed: Optional[StrictBool] = Field(default=None, description="Whether the column has a text index, which makes `has_tokens` searches on it faster. By default a stream indexes one column: its `large_text` column with the most text in the first request. `true` indexes this column as well, and makes it `large_text`, so its type must be `string` and its role cannot be `normal`. `false` keeps this column out of the index, and the default then picks the largest `large_text` column that is not set to `false`. A stream indexes at most 4 columns, unless configured otherwise: a request that sets `true` on more is refused, and the default column is added only while there is room. Each indexed column adds to the work and storage of ingest. When omitted, the default applies.")
     name: StrictStr = Field(description="Row field the column holds.")
     role: Optional[StrictStr] = Field(default=None, description="`large_text` or `normal`. A `large_text` column is stored separately, so queries that do not use it do not read it. When omitted, the first request decides it.")
     type: Optional[StrictStr] = Field(default=None, description="Column type: `string`, `int64`, `float64`, `boolean`, `timestamp(ns)`, `timestamp(us)`, `timestamp(ms)`, `timestamp(s)`, `list<T>` or `map<T>`. When omitted, the first request decides it.")
-    __properties: ClassVar[List[str]] = ["name", "role", "type"]
+    __properties: ClassVar[List[str]] = ["indexed", "name", "role", "type"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -75,6 +76,11 @@ class StreamColumnHint(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if indexed (nullable) is None
+        # and model_fields_set contains the field
+        if self.indexed is None and "indexed" in self.model_fields_set:
+            _dict['indexed'] = None
+
         # set to None if role (nullable) is None
         # and model_fields_set contains the field
         if self.role is None and "role" in self.model_fields_set:
@@ -97,6 +103,7 @@ class StreamColumnHint(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "indexed": obj.get("indexed"),
             "name": obj.get("name"),
             "role": obj.get("role"),
             "type": obj.get("type")

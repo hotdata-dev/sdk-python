@@ -8,11 +8,11 @@ Method | HTTP request | Description
 
 
 # **get_usage**
-> WorkspaceUsageResponse get_usage(since=since)
+> WorkspaceUsageResponse get_usage(since=since, until=until)
 
 Get workspace usage snapshot
 
-Get bytes scanned and query count since `since`, plus current storage size. Set `since` to the start of your billing period so the totals match your invoice.
+Get bytes scanned, query count and stream bytes ingested from `since` up to `until`, plus current storage size. Set `since` and `until` to the start and end of your billing period so the totals match your invoice.
 
 ### Example
 
@@ -52,10 +52,11 @@ with hotdata.ApiClient(configuration) as api_client:
     # Create an instance of the API class
     api_instance = hotdata.UsageApi(api_client)
     since = 'since_example' # str | Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC. (optional)
+    until = 'until_example' # str | End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them. (optional)
 
     try:
         # Get workspace usage snapshot
-        api_response = api_instance.get_usage(since=since)
+        api_response = api_instance.get_usage(since=since, until=until)
         print("The response of UsageApi->get_usage:\n")
         pprint(api_response)
     except Exception as e:
@@ -70,6 +71,7 @@ with hotdata.ApiClient(configuration) as api_client:
 Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **since** | **str**| Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC. | [optional] 
+ **until** | **str**| End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so &#x60;since&#x60; and &#x60;until&#x60; are each truncated to the start of their minute for them. | [optional] 
 
 ### Return type
 

@@ -38,6 +38,7 @@ class TestCreateStreamRequest(unittest.TestCase):
             return CreateStreamRequest(
                 columns = [
                     hotdata.models.stream_column_hint.StreamColumnHint(
+                        indexed = True, 
                         name = 'IngestedAt', 
                         role = 'normal', 
                         type = 'timestamp(ns)', )

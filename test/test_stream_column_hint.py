@@ -36,6 +36,7 @@ class TestStreamColumnHint(unittest.TestCase):
         model = StreamColumnHint()
         if include_optional:
             return StreamColumnHint(
+                indexed = True,
                 name = 'IngestedAt',
                 role = 'normal',
                 type = 'timestamp(ns)'
