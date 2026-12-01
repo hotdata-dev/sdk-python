@@ -37,14 +37,17 @@ class TestWorkspaceUsageResponse(unittest.TestCase):
         if include_optional:
             return WorkspaceUsageResponse(
                 bytes_scanned = 56,
+                ingest_bytes = 56,
                 query_count = 56,
                 since = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f'),
                 storage_bytes = 56,
-                storage_captured_at = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f')
+                storage_captured_at = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f'),
+                until = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f')
             )
         else:
             return WorkspaceUsageResponse(
                 bytes_scanned = 56,
+                ingest_bytes = 56,
                 query_count = 56,
                 since = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f'),
                 storage_bytes = 56,

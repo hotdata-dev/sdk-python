@@ -29,7 +29,7 @@ class StreamColumn(BaseModel):
     One column of a stream's table.
     """ # noqa: E501
     var_from: Optional[StreamColumnSource] = Field(default=None, description="For a `map_key` column, the object field and key it holds.", alias="from")
-    indexed: Optional[StrictBool] = Field(default=None, description="True for the `large_text` column that has a text index. Omitted when false.")
+    indexed: Optional[StrictBool] = Field(default=None, description="True for each `large_text` column that has a text index. Omitted when false.")
     name: StrictStr = Field(description="Column name.")
     role: StrictStr = Field(description="`time`, `large_text`, `normal`, `map_key` or `extra`.")
     type: StrictStr = Field(description="Column type: `string`, `int64`, `float64`, `boolean`, `timestamp(ns)`, `timestamp(us)`, `timestamp(ms)`, `timestamp(s)`, `list<T>` or `map<T>`.")
