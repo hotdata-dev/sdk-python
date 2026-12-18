@@ -11,7 +11,7 @@ Name | Type | Description | Notes
 **var_schema** | **str** | Schema of the table. Defaults to the database&#39;s default schema. | [optional] 
 **table** | **str** | Table the stream writes to. It must not exist yet. | 
 **time_column** | **str** | Row field that holds each row&#39;s time; every row must have it. Omit it and &#x60;time_unit&#x60; to have Hotdata add an &#x60;_ingested_at&#x60; column with the time each request arrived. | [optional] 
-**time_unit** | **str** | Format of &#x60;time_column&#x60;: &#x60;ns&#x60;, &#x60;us&#x60;, &#x60;ms&#x60; or &#x60;s&#x60; for an integer since the Unix epoch, or &#x60;rfc3339&#x60; for text. Required with &#x60;time_column&#x60;, and only allowed with it. | [optional] 
+**time_unit** | **str** | Format of &#x60;time_column&#x60;: &#x60;ns&#x60;, &#x60;us&#x60;, &#x60;ms&#x60; or &#x60;s&#x60; for an integer since the Unix epoch, or &#x60;rfc3339&#x60; for text. Required with &#x60;time_column&#x60;, and only allowed with it. Each row&#39;s time must be from 1970-01-01T00:00:00Z up to 2200-01-01T00:00:00Z, so a request whose times are in another unit, such as nanoseconds sent to an &#x60;ms&#x60; stream, is refused. | [optional] 
 
 ## Example
 
