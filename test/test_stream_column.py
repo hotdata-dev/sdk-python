@@ -36,6 +36,7 @@ class TestStreamColumn(unittest.TestCase):
         model = StreamColumn()
         if include_optional:
             return StreamColumn(
+                backfilling = True,
                 var_from = hotdata.models.stream_column_source.StreamColumnSource(
                     key = '', 
                     map = '', ),

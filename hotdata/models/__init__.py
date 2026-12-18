@@ -84,6 +84,9 @@ from hotdata.models.job_result import JobResult
 from hotdata.models.job_status import JobStatus
 from hotdata.models.job_status_response import JobStatusResponse
 from hotdata.models.job_type import JobType
+from hotdata.models.license_kind import LicenseKind
+from hotdata.models.license_response import LicenseResponse
+from hotdata.models.license_state import LicenseState
 from hotdata.models.lineage_ancestor_info import LineageAncestorInfo
 from hotdata.models.lineage_fork_info import LineageForkInfo
 from hotdata.models.list_connections_response import ListConnectionsResponse
@@ -108,6 +111,7 @@ from hotdata.models.mint_upload_parts_request import MintUploadPartsRequest
 from hotdata.models.mint_upload_parts_response import MintUploadPartsResponse
 from hotdata.models.minted_upload_part_response import MintedUploadPartResponse
 from hotdata.models.numeric_profile_detail import NumericProfileDetail
+from hotdata.models.query_param import QueryParam
 from hotdata.models.query_request import QueryRequest
 from hotdata.models.query_response import QueryResponse
 from hotdata.models.query_run_info import QueryRunInfo
@@ -125,6 +129,7 @@ from hotdata.models.set_rollup_window_request import SetRollupWindowRequest
 from hotdata.models.stream_column import StreamColumn
 from hotdata.models.stream_column_hint import StreamColumnHint
 from hotdata.models.stream_column_source import StreamColumnSource
+from hotdata.models.stream_column_update import StreamColumnUpdate
 from hotdata.models.stream_response import StreamResponse
 from hotdata.models.submit_job_response import SubmitJobResponse
 from hotdata.models.table_info import TableInfo
@@ -138,6 +143,7 @@ from hotdata.models.update_embedding_provider_request import UpdateEmbeddingProv
 from hotdata.models.update_embedding_provider_response import UpdateEmbeddingProviderResponse
 from hotdata.models.update_managed_table_request import UpdateManagedTableRequest
 from hotdata.models.update_saved_query_request import UpdateSavedQueryRequest
+from hotdata.models.update_stream_request import UpdateStreamRequest
 from hotdata.models.upload_session_response import UploadSessionResponse
 from hotdata.models.upsert_database_context_request import UpsertDatabaseContextRequest
 from hotdata.models.upsert_database_context_response import UpsertDatabaseContextResponse

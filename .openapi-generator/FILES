@@ -78,6 +78,10 @@ docs/JobStatus.md
 docs/JobStatusResponse.md
 docs/JobType.md
 docs/JobsApi.md
+docs/LicenseApi.md
+docs/LicenseKind.md
+docs/LicenseResponse.md
+docs/LicenseState.md
 docs/LineageAncestorInfo.md
 docs/LineageForkInfo.md
 docs/ListConnectionsResponse.md
@@ -103,6 +107,7 @@ docs/MintUploadPartsResponse.md
 docs/MintedUploadPartResponse.md
 docs/NumericProfileDetail.md
 docs/QueryApi.md
+docs/QueryParam.md
 docs/QueryRequest.md
 docs/QueryResponse.md
 docs/QueryRunInfo.md
@@ -124,6 +129,7 @@ docs/SetRollupWindowRequest.md
 docs/StreamColumn.md
 docs/StreamColumnHint.md
 docs/StreamColumnSource.md
+docs/StreamColumnUpdate.md
 docs/StreamResponse.md
 docs/StreamsApi.md
 docs/SubmitJobResponse.md
@@ -138,6 +144,7 @@ docs/UpdateEmbeddingProviderRequest.md
 docs/UpdateEmbeddingProviderResponse.md
 docs/UpdateManagedTableRequest.md
 docs/UpdateSavedQueryRequest.md
+docs/UpdateStreamRequest.md
 docs/UploadSessionResponse.md
 docs/UploadsApi.md
 docs/UpsertDatabaseContextRequest.md
@@ -156,6 +163,7 @@ hotdata/api/embedding_providers_api.py
 hotdata/api/indexes_api.py
 hotdata/api/information_schema_api.py
 hotdata/api/jobs_api.py
+hotdata/api/license_api.py
 hotdata/api/query_api.py
 hotdata/api/query_runs_api.py
 hotdata/api/results_api.py
@@ -240,6 +248,9 @@ hotdata/models/job_result.py
 hotdata/models/job_status.py
 hotdata/models/job_status_response.py
 hotdata/models/job_type.py
+hotdata/models/license_kind.py
+hotdata/models/license_response.py
+hotdata/models/license_state.py
 hotdata/models/lineage_ancestor_info.py
 hotdata/models/lineage_fork_info.py
 hotdata/models/list_connections_response.py
@@ -264,6 +275,7 @@ hotdata/models/mint_upload_parts_request.py
 hotdata/models/mint_upload_parts_response.py
 hotdata/models/minted_upload_part_response.py
 hotdata/models/numeric_profile_detail.py
+hotdata/models/query_param.py
 hotdata/models/query_request.py
 hotdata/models/query_response.py
 hotdata/models/query_run_info.py
@@ -281,6 +293,7 @@ hotdata/models/set_rollup_window_request.py
 hotdata/models/stream_column.py
 hotdata/models/stream_column_hint.py
 hotdata/models/stream_column_source.py
+hotdata/models/stream_column_update.py
 hotdata/models/stream_response.py
 hotdata/models/submit_job_response.py
 hotdata/models/table_info.py
@@ -294,6 +307,7 @@ hotdata/models/update_embedding_provider_request.py
 hotdata/models/update_embedding_provider_response.py
 hotdata/models/update_managed_table_request.py
 hotdata/models/update_saved_query_request.py
+hotdata/models/update_stream_request.py
 hotdata/models/upload_session_response.py
 hotdata/models/upsert_database_context_request.py
 hotdata/models/upsert_database_context_response.py
@@ -381,6 +395,10 @@ test/test_job_status.py
 test/test_job_status_response.py
 test/test_job_type.py
 test/test_jobs_api.py
+test/test_license_api.py
+test/test_license_kind.py
+test/test_license_response.py
+test/test_license_state.py
 test/test_lineage_ancestor_info.py
 test/test_lineage_fork_info.py
 test/test_list_connections_response.py
@@ -406,6 +424,7 @@ test/test_mint_upload_parts_response.py
 test/test_minted_upload_part_response.py
 test/test_numeric_profile_detail.py
 test/test_query_api.py
+test/test_query_param.py
 test/test_query_request.py
 test/test_query_response.py
 test/test_query_run_info.py
@@ -427,6 +446,7 @@ test/test_set_rollup_window_request.py
 test/test_stream_column.py
 test/test_stream_column_hint.py
 test/test_stream_column_source.py
+test/test_stream_column_update.py
 test/test_stream_response.py
 test/test_streams_api.py
 test/test_submit_job_response.py
@@ -441,6 +461,7 @@ test/test_update_embedding_provider_request.py
 test/test_update_embedding_provider_response.py
 test/test_update_managed_table_request.py
 test/test_update_saved_query_request.py
+test/test_update_stream_request.py
 test/test_upload_session_response.py
 test/test_uploads_api.py
 test/test_upsert_database_context_request.py

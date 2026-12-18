@@ -28,12 +28,13 @@ class StreamColumn(BaseModel):
     """
     One column of a stream's table.
     """ # noqa: E501
+    backfilling: Optional[StrictBool] = Field(default=None, description="True while a column indexed after the stream took rows is not yet indexed in the rows stored before. Searches on the column return the same rows either way, but they are slower until this is false. Omitted when false.")
     var_from: Optional[StreamColumnSource] = Field(default=None, description="For a `map_key` column, the object field and key it holds.", alias="from")
-    indexed: Optional[StrictBool] = Field(default=None, description="True for the `large_text` column that has a text index. Omitted when false.")
+    indexed: Optional[StrictBool] = Field(default=None, description="True for each `large_text` column that has a text index. Omitted when false.")
     name: StrictStr = Field(description="Column name.")
     role: StrictStr = Field(description="`time`, `large_text`, `normal`, `map_key` or `extra`.")
     type: StrictStr = Field(description="Column type: `string`, `int64`, `float64`, `boolean`, `timestamp(ns)`, `timestamp(us)`, `timestamp(ms)`, `timestamp(s)`, `list<T>` or `map<T>`.")
-    __properties: ClassVar[List[str]] = ["from", "indexed", "name", "role", "type"]
+    __properties: ClassVar[List[str]] = ["backfilling", "from", "indexed", "name", "role", "type"]
 
     model_config = ConfigDict(
         populate_by_name=True,
@@ -94,6 +95,7 @@ class StreamColumn(BaseModel):
             return cls.model_validate(obj)
 
         _obj = cls.model_validate({
+            "backfilling": obj.get("backfilling"),
             "from": StreamColumnSource.from_dict(obj["from"]) if obj.get("from") is not None else None,
             "indexed": obj.get("indexed"),
             "name": obj.get("name"),
