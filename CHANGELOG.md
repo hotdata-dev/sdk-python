@@ -7,9 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
+### Added
 
-- chore(queries): remove type constraint from param default
+- feat(query): `QueryRequest.params` binds values to `$name` parameters in SQL (and `{name:Type}` in the ClickHouse dialect)
+- feat(saved-queries): saved queries declare parameters (`QueryParam`), and `ExecuteSavedQueryRequest.params` supplies their values
+- feat(streams): `StreamsApi.update_stream_handler` adds a text index to a column; `StreamColumn` shows `indexed` and `backfilling`
+- feat(streams): `StreamResponse.id_index_up_to_date` and `StreamColumnHint.indexed`
+- feat(usage): `UsageApi` takes `until` to end the period, and the response includes stream bytes ingested
+- feat(license): `LicenseApi.get_license` reports a self-hosted install's license state
+
+### Fixed
+
+- fix(queries): `QueryParam.default` accepts any JSON value; a saved query with a scalar default no longer fails to parse
 
 ## [0.15.1] - 2026-11-19
 
