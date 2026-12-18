@@ -55,6 +55,20 @@ class TestStreamsApi(unittest.TestCase):
         """
         pass
 
+    def test_ingest_stream_unsuffixed_handler(self) -> None:
+        """Test case for ingest_stream_unsuffixed_handler
+
+        Append rows to a stream (same as /spans/ingest/sync)
+        """
+        pass
+
+    def test_update_stream_handler(self) -> None:
+        """Test case for update_stream_handler
+
+        Update a stream
+        """
+        pass
+
 
 if __name__ == '__main__':
     unittest.main()

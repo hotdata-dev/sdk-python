@@ -38,6 +38,7 @@ class TestIngestStreamResponse(unittest.TestCase):
             return IngestStreamResponse(
                 columns = [
                     hotdata.models.stream_column.StreamColumn(
+                        backfilling = True, 
                         from = null, 
                         indexed = True, 
                         name = '', 

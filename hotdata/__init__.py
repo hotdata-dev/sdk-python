@@ -31,6 +31,7 @@ __all__ = [
     "IndexesApi",
     "InformationSchemaApi",
     "JobsApi",
+    "LicenseApi",
     "QueryApi",
     "QueryRunsApi",
     "ResultsApi",
@@ -119,6 +120,9 @@ __all__ = [
     "JobStatus",
     "JobStatusResponse",
     "JobType",
+    "LicenseKind",
+    "LicenseResponse",
+    "LicenseState",
     "LineageAncestorInfo",
     "LineageForkInfo",
     "ListConnectionsResponse",
@@ -143,6 +147,7 @@ __all__ = [
     "MintUploadPartsResponse",
     "MintedUploadPartResponse",
     "NumericProfileDetail",
+    "QueryParam",
     "QueryRequest",
     "QueryResponse",
     "QueryRunInfo",
@@ -160,6 +165,7 @@ __all__ = [
     "StreamColumn",
     "StreamColumnHint",
     "StreamColumnSource",
+    "StreamColumnUpdate",
     "StreamResponse",
     "SubmitJobResponse",
     "TableInfo",
@@ -173,6 +179,7 @@ __all__ = [
     "UpdateEmbeddingProviderResponse",
     "UpdateManagedTableRequest",
     "UpdateSavedQueryRequest",
+    "UpdateStreamRequest",
     "UploadSessionResponse",
     "UpsertDatabaseContextRequest",
     "UpsertDatabaseContextResponse",
@@ -189,6 +196,7 @@ from hotdata.api.embedding_providers_api import EmbeddingProvidersApi as Embeddi
 from hotdata.api.indexes_api import IndexesApi as IndexesApi
 from hotdata.api.information_schema_api import InformationSchemaApi as InformationSchemaApi
 from hotdata.api.jobs_api import JobsApi as JobsApi
+from hotdata.api.license_api import LicenseApi as LicenseApi
 from hotdata.api.query_api import QueryApi as QueryApi
 from hotdata.api.query_runs_api import QueryRunsApi as QueryRunsApi
 from hotdata.api.results_api import ResultsApi as ResultsApi
@@ -281,6 +289,9 @@ from hotdata.models.job_result import JobResult as JobResult
 from hotdata.models.job_status import JobStatus as JobStatus
 from hotdata.models.job_status_response import JobStatusResponse as JobStatusResponse
 from hotdata.models.job_type import JobType as JobType
+from hotdata.models.license_kind import LicenseKind as LicenseKind
+from hotdata.models.license_response import LicenseResponse as LicenseResponse
+from hotdata.models.license_state import LicenseState as LicenseState
 from hotdata.models.lineage_ancestor_info import LineageAncestorInfo as LineageAncestorInfo
 from hotdata.models.lineage_fork_info import LineageForkInfo as LineageForkInfo
 from hotdata.models.list_connections_response import ListConnectionsResponse as ListConnectionsResponse
@@ -305,6 +316,7 @@ from hotdata.models.mint_upload_parts_request import MintUploadPartsRequest as M
 from hotdata.models.mint_upload_parts_response import MintUploadPartsResponse as MintUploadPartsResponse
 from hotdata.models.minted_upload_part_response import MintedUploadPartResponse as MintedUploadPartResponse
 from hotdata.models.numeric_profile_detail import NumericProfileDetail as NumericProfileDetail
+from hotdata.models.query_param import QueryParam as QueryParam
 from hotdata.models.query_request import QueryRequest as QueryRequest
 from hotdata.models.query_response import QueryResponse as QueryResponse
 from hotdata.models.query_run_info import QueryRunInfo as QueryRunInfo
@@ -322,6 +334,7 @@ from hotdata.models.set_rollup_window_request import SetRollupWindowRequest as S
 from hotdata.models.stream_column import StreamColumn as StreamColumn
 from hotdata.models.stream_column_hint import StreamColumnHint as StreamColumnHint
 from hotdata.models.stream_column_source import StreamColumnSource as StreamColumnSource
+from hotdata.models.stream_column_update import StreamColumnUpdate as StreamColumnUpdate
 from hotdata.models.stream_response import StreamResponse as StreamResponse
 from hotdata.models.submit_job_response import SubmitJobResponse as SubmitJobResponse
 from hotdata.models.table_info import TableInfo as TableInfo
@@ -335,6 +348,7 @@ from hotdata.models.update_embedding_provider_request import UpdateEmbeddingProv
 from hotdata.models.update_embedding_provider_response import UpdateEmbeddingProviderResponse as UpdateEmbeddingProviderResponse
 from hotdata.models.update_managed_table_request import UpdateManagedTableRequest as UpdateManagedTableRequest
 from hotdata.models.update_saved_query_request import UpdateSavedQueryRequest as UpdateSavedQueryRequest
+from hotdata.models.update_stream_request import UpdateStreamRequest as UpdateStreamRequest
 from hotdata.models.upload_session_response import UploadSessionResponse as UploadSessionResponse
 from hotdata.models.upsert_database_context_request import UpsertDatabaseContextRequest as UpsertDatabaseContextRequest
 from hotdata.models.upsert_database_context_response import UpsertDatabaseContextResponse as UpsertDatabaseContextResponse
