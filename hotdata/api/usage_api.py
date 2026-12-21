@@ -16,7 +16,7 @@ from pydantic import validate_call, Field, StrictFloat, StrictStr, StrictInt
 from typing import Any, Dict, List, Optional, Tuple, Union
 from typing_extensions import Annotated
 
-from pydantic import Field, StrictStr
+from pydantic import Field, StrictBool, StrictStr
 from typing import Optional
 from typing_extensions import Annotated
 from hotdata.models.workspace_usage_response import WorkspaceUsageResponse
@@ -44,6 +44,7 @@ class UsageApi:
         self,
         since: Annotated[Optional[StrictStr], Field(description="Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC.")] = None,
         until: Annotated[Optional[StrictStr], Field(description="End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.")] = None,
+        include_storage: Annotated[Optional[StrictBool], Field(description="Whether to measure the current storage footprint. Default: true. With false, the response has the period totals only, without `storage_bytes` and `storage_captured_at`, and the request skips the storage measurement, which on a large workspace lists many objects.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -65,6 +66,8 @@ class UsageApi:
         :type since: str
         :param until: End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.
         :type until: str
+        :param include_storage: Whether to measure the current storage footprint. Default: true. With false, the response has the period totals only, without `storage_bytes` and `storage_captured_at`, and the request skips the storage measurement, which on a large workspace lists many objects.
+        :type include_storage: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -90,6 +93,7 @@ class UsageApi:
         _param = self._get_usage_serialize(
             since=since,
             until=until,
+            include_storage=include_storage,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -115,6 +119,7 @@ class UsageApi:
         self,
         since: Annotated[Optional[StrictStr], Field(description="Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC.")] = None,
         until: Annotated[Optional[StrictStr], Field(description="End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.")] = None,
+        include_storage: Annotated[Optional[StrictBool], Field(description="Whether to measure the current storage footprint. Default: true. With false, the response has the period totals only, without `storage_bytes` and `storage_captured_at`, and the request skips the storage measurement, which on a large workspace lists many objects.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -136,6 +141,8 @@ class UsageApi:
         :type since: str
         :param until: End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.
         :type until: str
+        :param include_storage: Whether to measure the current storage footprint. Default: true. With false, the response has the period totals only, without `storage_bytes` and `storage_captured_at`, and the request skips the storage measurement, which on a large workspace lists many objects.
+        :type include_storage: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -161,6 +168,7 @@ class UsageApi:
         _param = self._get_usage_serialize(
             since=since,
             until=until,
+            include_storage=include_storage,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -186,6 +194,7 @@ class UsageApi:
         self,
         since: Annotated[Optional[StrictStr], Field(description="Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC.")] = None,
         until: Annotated[Optional[StrictStr], Field(description="End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.")] = None,
+        include_storage: Annotated[Optional[StrictBool], Field(description="Whether to measure the current storage footprint. Default: true. With false, the response has the period totals only, without `storage_bytes` and `storage_captured_at`, and the request skips the storage measurement, which on a large workspace lists many objects.")] = None,
         _request_timeout: Union[
             None,
             Annotated[StrictFloat, Field(gt=0)],
@@ -207,6 +216,8 @@ class UsageApi:
         :type since: str
         :param until: End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them.
         :type until: str
+        :param include_storage: Whether to measure the current storage footprint. Default: true. With false, the response has the period totals only, without `storage_bytes` and `storage_captured_at`, and the request skips the storage measurement, which on a large workspace lists many objects.
+        :type include_storage: bool
         :param _request_timeout: timeout setting for this request. If one
                                  number provided, it will be total request
                                  timeout. It can also be a pair (tuple) of
@@ -232,6 +243,7 @@ class UsageApi:
         _param = self._get_usage_serialize(
             since=since,
             until=until,
+            include_storage=include_storage,
             _request_auth=_request_auth,
             _content_type=_content_type,
             _headers=_headers,
@@ -252,6 +264,7 @@ class UsageApi:
         self,
         since,
         until,
+        include_storage,
         _request_auth,
         _content_type,
         _headers,
@@ -281,6 +294,10 @@ class UsageApi:
         if until is not None:
             
             _query_params.append(('until', until))
+            
+        if include_storage is not None:
+            
+            _query_params.append(('include_storage', include_storage))
             
         # process the header parameters
         # process the form parameters
