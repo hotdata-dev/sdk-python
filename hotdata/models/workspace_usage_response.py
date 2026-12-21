@@ -32,8 +32,8 @@ class WorkspaceUsageResponse(BaseModel):
     ingest_bytes: StrictInt = Field(description="Uncompressed bytes of the rows that streams stored since `since` (and before `until`), counted by the minute they were stored in: `since` and `until` are each truncated to the start of their minute, so two periods where one's `until` is the other's `since` count each row once. It is the size of the values the rows hold, not of the request body. A value kept as JSON text, such as an object under a key the stream has no column for, counts as it was written. Rows a stream refused are not counted.")
     query_count: StrictInt = Field(description="Number of succeeded and failed query runs since `since` (and before `until`).")
     since: datetime = Field(description="Start of the period these totals cover.")
-    storage_bytes: StrictInt = Field(description="Bytes the workspace stores now: table data, uploads not yet loaded, and caches and indexes.")
-    storage_captured_at: Optional[datetime] = Field(default=None, description="When `storage_bytes` was measured.")
+    storage_bytes: Optional[StrictInt] = Field(default=None, description="Bytes the workspace stores now: table data, uploads not yet loaded, and caches and indexes. Absent when the request set `include_storage=false`.")
+    storage_captured_at: Optional[datetime] = Field(default=None, description="When `storage_bytes` was measured. Absent when the request set `include_storage=false`.")
     until: Optional[datetime] = Field(default=None, description="End of the period these totals cover (exclusive), when one was given.")
     __properties: ClassVar[List[str]] = ["bytes_scanned", "ingest_bytes", "query_count", "since", "storage_bytes", "storage_captured_at", "until"]
 
@@ -76,6 +76,11 @@ class WorkspaceUsageResponse(BaseModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if storage_bytes (nullable) is None
+        # and model_fields_set contains the field
+        if self.storage_bytes is None and "storage_bytes" in self.model_fields_set:
+            _dict['storage_bytes'] = None
+
         # set to None if storage_captured_at (nullable) is None
         # and model_fields_set contains the field
         if self.storage_captured_at is None and "storage_captured_at" in self.model_fields_set:

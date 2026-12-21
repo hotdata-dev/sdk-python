@@ -8,7 +8,7 @@ Method | HTTP request | Description
 
 
 # **get_usage**
-> WorkspaceUsageResponse get_usage(since=since, until=until)
+> WorkspaceUsageResponse get_usage(since=since, until=until, include_storage=include_storage)
 
 Get workspace usage snapshot
 
@@ -53,10 +53,11 @@ with hotdata.ApiClient(configuration) as api_client:
     api_instance = hotdata.UsageApi(api_client)
     since = 'since_example' # str | Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC. (optional)
     until = 'until_example' # str | End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so `since` and `until` are each truncated to the start of their minute for them. (optional)
+    include_storage = True # bool | Whether to measure the current storage footprint. Default: true. With false, the response has the period totals only, without `storage_bytes` and `storage_captured_at`, and the request skips the storage measurement, which on a large workspace lists many objects. (optional)
 
     try:
         # Get workspace usage snapshot
-        api_response = api_instance.get_usage(since=since, until=until)
+        api_response = api_instance.get_usage(since=since, until=until, include_storage=include_storage)
         print("The response of UsageApi->get_usage:\n")
         pprint(api_response)
     except Exception as e:
@@ -72,6 +73,7 @@ Name | Type | Description  | Notes
 ------------- | ------------- | ------------- | -------------
  **since** | **str**| Start of the period, as an ISO 8601 timestamp. Default: the start of the current calendar month, in UTC. | [optional] 
  **until** | **str**| End of the period, as an ISO 8601 timestamp, exclusive. Default: no end. Stream bytes are counted by the minute, so &#x60;since&#x60; and &#x60;until&#x60; are each truncated to the start of their minute for them. | [optional] 
+ **include_storage** | **bool**| Whether to measure the current storage footprint. Default: true. With false, the response has the period totals only, without &#x60;storage_bytes&#x60; and &#x60;storage_captured_at&#x60;, and the request skips the storage measurement, which on a large workspace lists many objects. | [optional] 
 
 ### Return type
 

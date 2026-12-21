@@ -50,7 +50,6 @@ class TestWorkspaceUsageResponse(unittest.TestCase):
                 ingest_bytes = 56,
                 query_count = 56,
                 since = datetime.datetime.strptime('2013-10-20 19:20:30.00', '%Y-%m-%d %H:%M:%S.%f'),
-                storage_bytes = 56,
         )
         """
 
