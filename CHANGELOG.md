@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-22
+
 ### Fixed
 
 - fix(config): `HOTDATA_API_URL` set the CLI way (ending in `/v1`) no longer sends requests to `/v1/v1/…`; the SDK drops the trailing `/v1`
