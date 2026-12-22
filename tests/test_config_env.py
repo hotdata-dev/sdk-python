@@ -102,3 +102,30 @@ def test_template_carries_the_same_env_defaults() -> None:
     src = TEMPLATE.read_text()
     for name in ENV_VARS:
         assert f'os.environ.get("{name}")' in src
+
+
+@pytest.mark.parametrize(
+    "env_url",
+    ["https://env.example.test/v1", "https://env.example.test/v1/", "https://env.example.test/"],
+)
+def test_env_host_drops_the_cli_api_version_suffix(
+    monkeypatch: pytest.MonkeyPatch, env_url: str
+) -> None:
+    # The CLI's HOTDATA_API_URL ends in /v1; operation paths already start
+    # with /v1, so keeping it would request /v1/v1/... and get a 404.
+    monkeypatch.setenv("HOTDATA_API_URL", env_url)
+    monkeypatch.setenv("HOTDATA_API_KEY", "hd_env_key")
+    cfg = Configuration()
+    assert cfg.host == "https://env.example.test"
+    _m, url, _h, _b, _p = WorkspacesApi(ApiClient(cfg))._list_workspaces_serialize(
+        organization_public_id=None,
+        _request_auth=None,
+        _content_type=None,
+        _headers=None,
+        _host_index=0,
+    )
+    assert url.startswith("https://env.example.test/v1/workspaces")
+
+
+def test_explicit_host_is_not_rewritten() -> None:
+    assert Configuration(host="https://arg.example.test/v1").host == "https://arg.example.test/v1"
