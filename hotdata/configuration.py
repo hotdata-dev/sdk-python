@@ -215,6 +215,12 @@ conf = hotdata.Configuration(
             workspace_id = os.environ.get("HOTDATA_WORKSPACE") or None
         if host is None:
             host = os.environ.get("HOTDATA_API_URL") or None
+            # The CLI's value carries the API version ("…/v1"); every
+            # operation path here already starts with /v1, so drop it.
+            if host is not None:
+                host = host.rstrip("/")
+                if host.endswith("/v1"):
+                    host = host[: -len("/v1")]
         self._base_path = "https://api.hotdata.dev" if host is None else host
         """Default Base url
         """
