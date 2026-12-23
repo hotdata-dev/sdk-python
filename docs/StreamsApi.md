@@ -368,9 +368,10 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | Rows appended |  -  |
-**400** | The body has no &#x60;spans&#x60; array, a row lacks the time column or its time is out of range, a first request&#39;s key holds a control character, a value does not fit its column, or a body sent with &#x60;Content-Encoding: gzip&#x60; is not valid gzip |  -  |
+**400** | The body has no &#x60;spans&#x60; array, a row lacks the time column or its time is out of range, a first request&#39;s key holds a control character, a value does not fit its column, a body sent with &#x60;Content-Encoding: gzip&#x60; is not valid gzip, or the body is longer than its &#x60;Content-Length&#x60; |  -  |
 **403** | The API key is limited to another database |  -  |
 **404** | Stream not found, or streams are not enabled |  -  |
+**408** | The body sent nothing for 30 seconds, or arrived slower than 1 MiB per second on average after its first 30 seconds |  -  |
 **409** | The stream&#39;s table was changed by another writer |  -  |
 **413** | The body is larger than 64 MiB as sent, or decompresses to more than 64 MiB. Only a body too large decompressed is answered with a JSON error body. |  -  |
 **415** | The body is sent in a content encoding other than gzip. The &#x60;Accept-Encoding&#x60; response header names the encodings accepted. |  -  |
@@ -463,9 +464,10 @@ Name | Type | Description  | Notes
 | Status code | Description | Response headers |
 |-------------|-------------|------------------|
 **200** | Rows appended |  -  |
-**400** | The body has no &#x60;spans&#x60; array, a row lacks the time column or its time is out of range, a first request&#39;s key holds a control character, a value does not fit its column, or a body sent with &#x60;Content-Encoding: gzip&#x60; is not valid gzip |  -  |
+**400** | The body has no &#x60;spans&#x60; array, a row lacks the time column or its time is out of range, a first request&#39;s key holds a control character, a value does not fit its column, a body sent with &#x60;Content-Encoding: gzip&#x60; is not valid gzip, or the body is longer than its &#x60;Content-Length&#x60; |  -  |
 **403** | The API key is limited to another database |  -  |
 **404** | Stream not found, or streams are not enabled |  -  |
+**408** | The body sent nothing for 30 seconds, or arrived slower than 1 MiB per second on average after its first 30 seconds |  -  |
 **409** | The stream&#39;s table was changed by another writer |  -  |
 **413** | The body is larger than 64 MiB as sent, or decompresses to more than 64 MiB. Only a body too large decompressed is answered with a JSON error body. |  -  |
 **415** | The body is sent in a content encoding other than gzip. The &#x60;Accept-Encoding&#x60; response header names the encodings accepted. |  -  |
