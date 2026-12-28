@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- fix(uploads): a single-`PUT` upload that hits a stale pooled storage connection is sent again from the start instead of failing
+
 ### Changed
 
 - feat(spans): add 408 timeout response to ingest endpoints

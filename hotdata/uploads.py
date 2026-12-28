@@ -55,7 +55,7 @@ from typing import Any, BinaryIO, Callable, Dict, Iterator, List, Optional, Tupl
 import urllib3
 from urllib3.util.retry import Retry
 
-from hotdata._retry import ConnectionResetRetry
+from hotdata._retry import ConnectionResetRetry, _is_pre_response_connection_reset
 from hotdata._upload_watchdog import (
     _Arming,
     _Watchdog,
@@ -688,6 +688,11 @@ def _storage_pool() -> urllib3.PoolManager:
     return _STORAGE_POOL
 
 
+#: Total attempts for a single ``PUT`` that hits a connection reset before any
+#: response. The first retry normally gets a new connection; the bound is for a
+#: host that keeps resetting.
+SINGLE_PUT_MAX_ATTEMPTS = 3
+
 #: Per-part transfer-timeout shape (Item 3). A part ``PUT`` attempt is killed (into
 #: the outer re-sweep) only if it cannot sustain even ``PART_TIMEOUT_MIN_BYTES_PER_SEC``
 #: — a true stall, never a slow-but-progressing transfer. Size-scaled so a large
@@ -1171,26 +1176,50 @@ class UploadsApi(_GeneratedUploadsApi):
         """Single-``PUT`` path: stream the whole source to ``session.url``,
         invoking the progress callback incrementally as chunks are sent.
 
-        A streaming body cannot be replayed, so this ``PUT`` is sent once with no
-        retry — an intentional trade for smooth progress on the large, common
-        single-``PUT`` path.
+        A connection reset before any response (typically a pooled keep-alive
+        connection that storage had already closed) is retried, up to
+        :data:`SINGLE_PUT_MAX_ATTEMPTS` attempts. ``urllib3`` cannot replay a
+        streaming body, so its own retries stay off and each attempt opens a fresh
+        reader at the start of the source. Resending is safe: the ``PUT`` writes
+        the whole object, so a repeat stores the same bytes, and nothing is
+        finalized until it succeeds. Any other failure is raised at once.
         """
         url = session.url
         if not url:
             raise MalformedSessionError("single upload missing `url`")
 
-        if cancel_event is not None and cancel_event.is_set():
-            raise UploadCancelledError()
+        reported = 0
 
-        with src.reader() as fileobj:
-            body = _ProgressReader(fileobj, total, progress)
-            _put_to_storage(
-                url,
-                body,
-                _storage_headers(session.headers, total),
-                retries=False,
-                part_number=None,
-            )
+        def report(done: int, size: int) -> None:
+            # A retry re-reads bytes that were already reported; stay silent until
+            # it passes them, so progress never goes backwards.
+            nonlocal reported
+            if progress is not None and done > reported:
+                reported = done
+                progress(done, size)
+
+        for attempt in range(1, SINGLE_PUT_MAX_ATTEMPTS + 1):
+            if cancel_event is not None and cancel_event.is_set():
+                raise UploadCancelledError()
+
+            with src.reader() as fileobj:
+                body = _ProgressReader(fileobj, total, report)
+                try:
+                    _put_to_storage(
+                        url,
+                        body,
+                        _storage_headers(session.headers, total),
+                        retries=False,
+                        part_number=None,
+                    )
+                except StorageTransportError as exc:
+                    if attempt == SINGLE_PUT_MAX_ATTEMPTS or not (
+                        exc.__cause__ is not None
+                        and _is_pre_response_connection_reset(exc.__cause__)
+                    ):
+                        raise
+                    _log.debug("storage PUT connection reset on attempt %d; retrying", attempt)
+                    continue
             # The source ran out before its declared size: we PUT a body shorter
             # than `Content-Length`. Fail loudly before finalizing rather than
             # commit a truncated object (mirrors the multipart short-read guard).
@@ -1200,6 +1229,7 @@ class UploadsApi(_GeneratedUploadsApi):
                     f"size is {total}; it may have changed size or the declared "
                     f"size is wrong"
                 )
+            break
 
         # Guarantee a terminal tick at exactly `total`, even if the last chunk
         # boundary or an empty file left the counter short.
