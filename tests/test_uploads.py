@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import io
 import os
+import socket
 import threading
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -42,6 +43,7 @@ from hotdata.uploads import (
     SizeLimitError,
     StorageError,
     StorageTransportError,
+    UploadCancelledError,
     UploadError,
     UploadOptions,
     UploadsApi,
@@ -263,7 +265,7 @@ def test_single_upload_puts_bytes_and_finalizes(
     assert call["headers"]["Content-Length"] == str(len(content))
     assert "Authorization" not in call["headers"]
     assert "X-Workspace-Id" not in call["headers"]
-    # Single PUT is sent without retry (un-replayable streaming body).
+    # urllib3 must not retry the streaming body; _upload_single reopens the source.
     assert call["retries"] is False
 
     # create carried the declared size + content type; finalize sent an empty
@@ -340,6 +342,149 @@ def test_zero_byte_single_upload(
     assert fake_pool.calls[0]["headers"]["Content-Length"] == "0"
     # Terminal tick at (0, 0).
     assert ticks[-1] == (0, 0)
+
+
+class _KeepAliveStorage:
+    """A real local HTTP server for the single-``PUT`` retry tests.
+
+    Reads each request in full, then follows the next step of ``script``:
+    ``"ok"`` answers 200 and keeps the connection open, ``"drop"`` closes the
+    connection without a response, as storage does to a stale keep-alive
+    connection. ``requests`` records ``(connection number, body)``.
+    """
+
+    def __init__(self, script: List[str]) -> None:
+        self.requests: List[Tuple[int, bytes]] = []
+        self._script = iter(script)
+        self._srv = socket.create_server(("127.0.0.1", 0))
+        self.url = f"http://127.0.0.1:{self._srv.getsockname()[1]}/put?sig=abc"
+        threading.Thread(target=self._serve, daemon=True).start()
+
+    def _serve(self) -> None:
+        conn_no = 0
+        while True:
+            try:
+                conn, _ = self._srv.accept()
+            except OSError:
+                return  # closed by the test
+            conn_no += 1
+            with conn, conn.makefile("rb") as stream:
+                while stream.readline():  # request line; empty once the client closes
+                    length = 0
+                    while (line := stream.readline().strip()):
+                        name, _, value = line.partition(b":")
+                        if name.lower() == b"content-length":
+                            length = int(value)
+                    self.requests.append((conn_no, stream.read(length)))
+                    if next(self._script) == "drop":
+                        break
+                    conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n")
+
+    def close(self) -> None:
+        self._srv.close()
+
+
+def _single_session(url: str) -> UploadSessionResponse:
+    return UploadSessionResponse(
+        finalize_token="t", headers={}, mode="single", upload_id="u", url=url
+    )
+
+
+@pytest.mark.parametrize("kind", ["path", "bytes", "fileobj"])
+def test_single_upload_retries_stale_pooled_connection(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Any, kind: str
+) -> None:
+    content = os.urandom(100_000)
+    source: Any = content
+    if kind == "path":
+        source = tmp_path / "f.bin"
+        source.write_bytes(content)
+    elif kind == "fileobj":
+        source = io.BytesIO(b"skipped" + content)
+        source.seek(len(b"skipped"))
+
+    monkeypatch.setattr(uploads_mod, "_STORAGE_POOL", None)
+    storage = _KeepAliveStorage(["ok", "drop", "ok"])
+    capture: List[Tuple[Any, ...]] = []
+    api = _make_api()
+    _patch_session(monkeypatch, api, _single_session(storage.url), capture)
+    ticks: List[int] = []
+    try:
+        api.upload_file(b"first")
+        api.upload_file(source, progress=lambda done, total: ticks.append(done))
+    finally:
+        storage.close()
+
+    # The second upload reuses connection 1, loses it, and sends the whole body
+    # again on a new connection.
+    assert storage.requests == [(1, b"first"), (1, content), (2, content)]
+    assert [c[0] for c in capture] == ["create", "finalize"] * 2
+    # The resent bytes do not move the progress backwards.
+    assert ticks == sorted(ticks)
+    assert ticks[-1] == len(content)
+
+
+def test_single_upload_connection_reset_retry_is_bounded(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(uploads_mod, "_STORAGE_POOL", None)
+    storage = _KeepAliveStorage(["drop"] * 10)
+    capture: List[Tuple[Any, ...]] = []
+    api = _make_api()
+    _patch_session(monkeypatch, api, _single_session(storage.url), capture)
+    try:
+        with pytest.raises(StorageTransportError) as ei:
+            api.upload_file(b"data")
+    finally:
+        storage.close()
+    assert isinstance(ei.value.__cause__, urllib3.exceptions.ProtocolError)
+    assert len(storage.requests) == uploads_mod.SINGLE_PUT_MAX_ATTEMPTS
+    assert [c[0] for c in capture] == ["create"]  # never finalized
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        urllib3.exceptions.ReadTimeoutError(None, "/put", "timed out"),  # type: ignore[arg-type]
+        urllib3.exceptions.SSLError("bad certificate"),
+        # A local read error: urllib3 wraps every OSError raised while sending.
+        urllib3.exceptions.ProtocolError("Connection aborted.", OSError(5, "I/O error")),
+    ],
+)
+def test_single_upload_does_not_retry_other_transport_errors(
+    monkeypatch: pytest.MonkeyPatch, fake_pool: _FakeStoragePool, error: Exception
+) -> None:
+    calls: List[str] = []
+
+    def fail(method: str, url: str, **kwargs: Any) -> Any:
+        calls.append(url)
+        raise error
+
+    monkeypatch.setattr(fake_pool, "request", fail)
+    api = _make_api()
+    _patch_session(monkeypatch, api, _single_session("https://storage.test/put"), [])
+    with pytest.raises(StorageTransportError):
+        api.upload_file(b"data")
+    assert len(calls) == 1
+
+
+def test_single_upload_cancelled_before_retry(
+    monkeypatch: pytest.MonkeyPatch, fake_pool: _FakeStoragePool
+) -> None:
+    cancel = threading.Event()
+    calls: List[str] = []
+
+    def reset_and_cancel(method: str, url: str, **kwargs: Any) -> Any:
+        calls.append(url)
+        cancel.set()
+        raise urllib3.exceptions.ProtocolError("Connection aborted.", ConnectionResetError())
+
+    monkeypatch.setattr(fake_pool, "request", reset_and_cancel)
+    api = _make_api()
+    _patch_session(monkeypatch, api, _single_session("https://storage.test/put"), [])
+    with pytest.raises(UploadCancelledError):
+        api.upload_file(b"data", cancel_event=cancel)
+    assert len(calls) == 1
 
 
 # --- Multipart path -------------------------------------------------------
