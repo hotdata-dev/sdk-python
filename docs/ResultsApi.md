@@ -27,6 +27,8 @@ JSON responses have a size limit: a result too large to return as JSON gets 413 
 
 JSON, CSV and Markdown write `NaN` and `±Inf` as `null` or an empty cell. Arrow and Parquet keep the original values.
 
+When two or more columns share a name, JSON, Arrow, CSV and Markdown return them with the names the query gave them. A Parquet file stores each repeat under a name of its own: the first free name of the form `<name>_1`, `<name>_2` and so on. So `x, x` is stored as `x, x_1`, and the name the query gave a renamed column is kept in that column's field metadata. Querying the result with SQL also uses the stored names.
+
 ### Example
 
 * Api Key Authentication (WorkspaceId):
