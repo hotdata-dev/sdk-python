@@ -15,8 +15,8 @@ need() { command -v "$1" >/dev/null 2>&1 || die "$1 is required"; }
 # An interpreter that can `import tomllib`, which is stdlib only from 3.11.
 #
 # `python3` carries no version guarantee, and this package's own requires-python
-# is >=3.11 — so hardcoding it meant the release script could not run on the
-# oldest Python the package claims to support. Until cut-release.yml, no workflow
+# used to allow 3.10 — so hardcoding it meant the release script could not run on
+# the oldest Python the package claimed to support. Until cut-release.yml, no workflow
 # ran this script; only a human cutting a release did, which is why it went
 # unnoticed for so long. The
 # symptom was a bare ModuleNotFoundError, which reads as a broken checkout rather
