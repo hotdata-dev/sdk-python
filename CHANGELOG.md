@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - chore(results): clarify handling of duplicate columns and null values in csv
 - feat(spans): add 408 timeout response to ingest endpoints
+- Python 3.11 or later is now required; support for Python 3.10, which has reached end of life, is dropped
 
 ## [0.16.1] - 2026-12-22
 
