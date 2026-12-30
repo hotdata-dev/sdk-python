@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- chore(results): clarify handling of duplicate columns and null values in csv
 - feat(spans): add 408 timeout response to ingest endpoints
 
 ## [0.16.1] - 2026-12-22
